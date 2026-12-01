@@ -1,0 +1,46 @@
+.section {
+  width: min(100% - 2rem, 620px);
+  margin: 3rem auto;
+  padding: 3rem 1.5rem;
+  border: 1px solid var(--border);
+  border-top: 6px solid var(--acento-principal);
+  border-radius: 14px;
+  background: var(--detalle);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.code {
+  color: var(--color-secundario);
+  font-size: clamp(3rem, 10vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.title {
+  margin: 0.5rem 0;
+  color: var(--fondo-oscuro);
+  font-size: 1.6rem;
+}
+
+.text {
+  color: rgba(26, 25, 24, 0.7);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 1.25rem;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--fondo-oscuro);
+  color: var(--texto-claro);
+  font-weight: 700;
+  transition: background 0.2s ease;
+}
+
+.link:hover,
+.link:focus-visible {
+  background: var(--color-secundario);
+}

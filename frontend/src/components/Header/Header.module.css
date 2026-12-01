@@ -1,0 +1,179 @@
+.header {
+  --bs-navbar-padding-y: 0.85rem;
+  --bs-navbar-color: rgba(248, 245, 238, 0.82);
+  --bs-navbar-hover-color: var(--texto-claro);
+  --bs-navbar-active-color: var(--acento-principal);
+  --bs-navbar-brand-color: var(--texto-claro);
+  --bs-navbar-brand-hover-color: var(--texto-claro);
+  --bs-navbar-nav-link-padding-x: 0;
+  --bs-navbar-toggler-border-color: rgba(248, 245, 238, 0.25);
+  --bs-navbar-toggler-focus-width: 3px;
+
+  min-height: 76px;
+  background: var(--fondo-oscuro);
+  border-bottom: 3px solid var(--acento-principal);
+  box-shadow: 0 6px 18px rgba(26, 25, 24, 0.18);
+  color: var(--texto-claro);
+}
+
+.inner {
+  padding-right: clamp(1rem, 5vw, 4rem);
+  padding-left: clamp(1rem, 5vw, 4rem);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.brandLogo {
+  width: 4.5rem;
+  height: 3rem;
+  border: 2px solid var(--acento-principal);
+  border-radius: 10px;
+  object-fit: cover;
+  box-shadow: 3px 3px 0 var(--color-secundario);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+.cartLink {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  border: 1px solid rgba(248, 245, 238, 0.25);
+  border-radius: 10px;
+  background: rgba(234, 227, 210, 0.08);
+  color: var(--texto-claro);
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.cartLink:hover,
+.cartLink:focus-visible {
+  border-color: var(--acento-principal);
+  background: rgba(217, 130, 43, 0.18);
+}
+
+.cartIcon {
+  font-size: 1.15rem;
+}
+
+.cartCount {
+  position: absolute;
+  top: -0.45rem;
+  right: -0.45rem;
+  min-width: 1.25rem;
+  padding: 0.15rem 0.3rem;
+  border: 2px solid var(--fondo-oscuro);
+  border-radius: 999px;
+  background-color: var(--color-secundario);
+  color: var(--texto-claro);
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.toggle {
+  display: grid;
+  width: 2.7rem;
+  height: 2.7rem;
+  place-items: center;
+  padding: 0;
+  border-radius: 10px;
+  color: var(--texto-claro);
+  font-size: 1.15rem;
+}
+
+.toggle:focus {
+  box-shadow: 0 0 0 3px rgba(217, 130, 43, 0.45);
+}
+
+.nav {
+  --bs-nav-link-padding-y: 0.6rem;
+  --bs-nav-link-font-size: 0.95rem;
+  --bs-nav-link-font-weight: 600;
+
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.75rem 0 0.25rem;
+}
+
+.navLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.navLink::after {
+  position: absolute;
+  right: 0;
+  bottom: 0.25rem;
+  left: 0;
+  height: 2px;
+  background: var(--acento-principal);
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s ease;
+}
+
+.navLink:hover::after,
+.navLink:focus-visible::after,
+.navLink:global(.active)::after {
+  transform: scaleX(1);
+}
+
+@media (min-width: 992px) {
+  .navWrapper {
+    margin-left: auto;
+  }
+
+  .nav {
+    gap: clamp(1rem, 2.5vw, 2.5rem);
+    padding: 0;
+  }
+
+  .actions {
+    margin-left: clamp(1rem, 3vw, 2rem);
+    padding-left: clamp(1rem, 3vw, 2rem);
+    border-left: 1px solid rgba(248, 245, 238, 0.2);
+  }
+}
+
+@media (max-width: 991.98px) {
+  .nav {
+    margin-top: 0.75rem;
+    border-top: 1px solid rgba(248, 245, 238, 0.15);
+  }
+
+  .navLink {
+    width: fit-content;
+  }
+}
+
+@media (max-width: 400px) {
+  .brandName {
+    display: none;
+  }
+
+  .brandLogo {
+    width: 4rem;
+    height: 2.7rem;
+  }
+}

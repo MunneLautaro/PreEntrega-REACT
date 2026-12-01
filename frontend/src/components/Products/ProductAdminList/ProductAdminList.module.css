@@ -1,0 +1,24 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: opacity 0.2s ease;
+}
+
+.loading {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.statusMessage {
+  padding: 18px 0;
+  color: rgba(26, 25, 24, 0.68);
+}
+
+.error {
+  color: var(--color-secundario);
+  font-weight: 600;
+}
