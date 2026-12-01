@@ -3,6 +3,14 @@ import { useState } from "react"
 import { useCart } from "../../../hooks/useCart"
 import { Link } from "react-router-dom"
 import { toast } from "react-toastify"
+import {
+  FaArrowRight,
+  FaCartPlus,
+  FaHeart,
+  FaMinus,
+  FaPlus,
+  FaRegHeart,
+} from "react-icons/fa"
 
 export default function ProductCard({ product }) {
   const [isFavorite, setIsFavorite] = useState(false)
@@ -37,19 +45,29 @@ export default function ProductCard({ product }) {
   return (
     <article className={styles.productCard}>
       <div className={styles.cardHeader}>
-        <Link className={styles.productLink} to={`/product/${product.id}`}>
-          Ver detalle
+        <Link
+          className={styles.productLink}
+          to={`/product/${product.id}`}
+          aria-label={`Ver detalle de ${product.name}`}
+        >
+          Ver detalle <FaArrowRight aria-hidden="true" />
         </Link>
         <button
           type="button"
           className={`${styles.favoriteButton} ${isFavorite ? styles.favoriteActive : ""}`}
           onClick={toggleFavorite}
           aria-label={
-            isFavorite ? "Quitar de favoritos" : "Agregar a favoritos"
+            isFavorite
+              ? `Quitar ${product.name} de favoritos`
+              : `Agregar ${product.name} a favoritos`
           }
           aria-pressed={isFavorite}
         >
-          {isFavorite ? "★" : "☆"}
+          {isFavorite ? (
+            <FaHeart aria-hidden="true" />
+          ) : (
+            <FaRegHeart aria-hidden="true" />
+          )}
         </button>
       </div>
       <div className={styles.imageWrapper}>
@@ -80,7 +98,11 @@ export default function ProductCard({ product }) {
         </span>
       </div>
       <div className={styles.productButtons}>
-        <div className={styles.quantityControl}>
+        <div
+          className={styles.quantityControl}
+          role="group"
+          aria-label={`Cantidad de ${product.name}`}
+        >
           <button
             type="button"
             className={styles.quantityButton}
@@ -88,9 +110,9 @@ export default function ProductCard({ product }) {
             aria-label="Disminuir cantidad"
             disabled={count === 0}
           >
-            -
+            <FaMinus aria-hidden="true" />
           </button>
-          <span>{count}</span>
+          <span aria-live="polite">{count}</span>
           <button
             type="button"
             className={styles.quantityButton}
@@ -98,16 +120,18 @@ export default function ProductCard({ product }) {
             aria-label="Aumentar cantidad"
             disabled={count === product.stock}
           >
-            +
+            <FaPlus aria-hidden="true" />
           </button>
         </div>
 
         <button
+          type="button"
           className={styles.addButton}
           onClick={handleAddToCart}
           disabled={count === 0}
+          aria-label={`Agregar ${product.name} al carrito`}
         >
-          Add to Cart
+          <FaCartPlus aria-hidden="true" /> Agregar al carrito
         </button>
       </div>
     </article>

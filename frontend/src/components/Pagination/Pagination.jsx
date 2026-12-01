@@ -1,3 +1,4 @@
+import { FaChevronLeft, FaChevronRight } from "react-icons/fa"
 import styles from "./Pagination.module.css"
 
 const getPageNumbers = (page, totalPages) => {
@@ -33,7 +34,7 @@ function Pagination({ pagination, onPageChange, disabled, itemLabel }) {
             disabled={disabled || page === 1}
             aria-label="Página anterior"
           >
-            ‹ Anterior
+            <FaChevronLeft aria-hidden="true" /> Anterior
           </button>
 
           <ul className={styles.pages}>
@@ -66,7 +67,7 @@ function Pagination({ pagination, onPageChange, disabled, itemLabel }) {
             disabled={disabled || page === totalPages}
             aria-label="Página siguiente"
           >
-            Siguiente ›
+            Siguiente <FaChevronRight aria-hidden="true" />
           </button>
         </div>
       )}

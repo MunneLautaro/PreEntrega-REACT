@@ -1,18 +1,32 @@
 import * as productService from "../services/product.service.js"
 
+const getFilters = (query) => ({
+  category: typeof query.category === "string" ? query.category : undefined,
+  search:
+    typeof query.search === "string" ? query.search.trim() || undefined : undefined,
+})
+
+export const getProductsByCursor = async (req, res) => {
+  const { items, cursor } = await productService.getCursorPage({
+    ...getFilters(req.query),
+    ...req.cursor,
+  })
+  res.json({ ok: true, data: items, cursor })
+}
+
 export const getProducts = async (req, res) => {
-  const category =
-    typeof req.query.category === "string" ? req.query.category : undefined
+  const { category, search } = getFilters(req.query)
 
   if (req.pagination) {
     const { items, pagination } = await productService.getPage({
       category,
+      search,
       ...req.pagination,
     })
     return res.json({ ok: true, data: items, pagination })
   }
 
-  const products = await productService.getAll({ category })
+  const products = await productService.getAll({ category, search })
   res.json({ ok: true, data: products })
 }
 

@@ -1,5 +1,8 @@
 import { useRef, useState } from "react"
 import { toast } from "react-toastify"
+import { Helmet } from "react-helmet"
+import { Spinner } from "react-bootstrap"
+import { FaPlus, FaTrash } from "react-icons/fa"
 import { useConfirm } from "../../hooks/useConfirm"
 import { usePaginatedList } from "../../hooks/usePaginatedList"
 import { getErrorMessage } from "../../services/api"
@@ -10,6 +13,8 @@ import {
 } from "../../services/couponService"
 import Pagination from "../Pagination/Pagination"
 import Tabs, { TabPanel } from "../Tabs/Tabs"
+import { BotonEliminar } from "../ui/BotonesAccion"
+import Loader from "../ui/Loader"
 import styles from "./GestionCupones.module.css"
 
 const estadoInicialForm = { codigo: "", porcentaje: "" }
@@ -129,10 +134,10 @@ function GestionCupones() {
     }
 
     if (cupones.length === 0) {
-      return (
-        <p className={styles.statusMessage}>
-          {isLoading ? "Cargando cupones..." : "Todavía no hay cupones cargados."}
-        </p>
+      return isLoading ? (
+        <Loader label="Cargando cupones..." minHeight="30vh" />
+      ) : (
+        <p className={styles.statusMessage}>Todavía no hay cupones cargados.</p>
       )
     }
 
@@ -145,14 +150,19 @@ function GestionCupones() {
           <li key={cupon.id} className={styles.item}>
             <span className={styles.codigo}>{cupon.codigo}</span>
             <span className={styles.porcentaje}>{cupon.porcentaje}% OFF</span>
-            <button
-              className={styles.deleteButton}
+            <BotonEliminar
               type="button"
               onClick={() => handleDelete(cupon)}
               disabled={deletingId === cupon.id}
+              aria-label={`Eliminar cupón ${cupon.codigo}`}
             >
+              {deletingId === cupon.id ? (
+                <Spinner as="span" animation="border" size="sm" aria-hidden="true" />
+              ) : (
+                <FaTrash aria-hidden="true" />
+              )}
               {deletingId === cupon.id ? "Eliminando..." : "Eliminar"}
-            </button>
+            </BotonEliminar>
           </li>
         ))}
       </ul>
@@ -161,6 +171,10 @@ function GestionCupones() {
 
   return (
     <section className={styles.section}>
+      <Helmet>
+        <title>Gestión de cupones</title>
+        <meta name="robots" content="noindex" />
+      </Helmet>
       <div className={styles.header}>
         <p className={styles.eyebrow}>ADMINISTRACIÓN</p>
         <h2>Gestión de Cupones</h2>
@@ -234,6 +248,11 @@ function GestionCupones() {
               type="submit"
               disabled={isSubmitting}
             >
+              {isSubmitting ? (
+                <Spinner as="span" animation="border" size="sm" aria-hidden="true" />
+              ) : (
+                <FaPlus aria-hidden="true" />
+              )}
               {isSubmitting ? "Creando..." : "Crear cupón"}
             </button>
           </form>

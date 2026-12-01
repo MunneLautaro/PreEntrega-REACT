@@ -1,0 +1,71 @@
+.section {
+  min-height: 70vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(28px, 7vw, 72px) 24px;
+  background:
+    radial-gradient(
+      circle at 12% 18%,
+      rgba(217, 130, 43, 0.13),
+      transparent 28%
+    ),
+    var(--fondo-principal);
+}
+
+.card {
+  width: min(100%, 520px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(22px, 4vw, 36px);
+  border-radius: 8px;
+  background: var(--fondo-oscuro);
+  color: var(--texto-claro);
+  box-shadow:
+    12px 14px 0 rgba(184, 58, 36, 0.16),
+    var(--shadow);
+}
+
+.eyebrow {
+  color: var(--acento-principal);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.title {
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.rol {
+  color: var(--detalle);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  align-self: flex-start;
+  margin-top: 8px;
+  padding: 11px 18px;
+  border: 1px solid var(--color-secundario);
+  border-radius: 4px;
+  background: var(--color-secundario);
+  color: var(--texto-claro);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.button:hover {
+  background: #cf4a32;
+  transform: translateY(-2px);
+}

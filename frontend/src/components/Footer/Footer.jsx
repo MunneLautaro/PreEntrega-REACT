@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react"
+import { Col, Row } from "react-bootstrap"
 import styles from "./Footer.module.css"
 import TeamMemberCard from "../TeamMemberCard/TeamMemberCard"
+import Loader from "../ui/Loader"
 import { getTeam } from "../../services/teamService"
 
 export default function Footer() {
@@ -31,20 +33,20 @@ export default function Footer() {
           Nuestro equipo
         </h2>
 
-        {isLoading && <p className={styles.status}>Cargando equipo...</p>}
+        {isLoading && <Loader label="Cargando equipo..." minHeight="8rem" light />}
         {error && <p className={styles.status}>{error}</p>}
         {!isLoading && !error && team.length === 0 && (
           <p className={styles.status}>Todavía no hay integrantes cargados.</p>
         )}
 
         {team.length > 0 && (
-          <ul className={styles.teamList}>
+          <Row as="ul" className={`g-4 ${styles.teamList}`}>
             {team.map((member) => (
-              <li key={member.id}>
+              <Col as="li" key={member.id} xs={12} md={6} lg={4}>
                 <TeamMemberCard member={member} />
-              </li>
+              </Col>
             ))}
-          </ul>
+          </Row>
         )}
       </section>
 

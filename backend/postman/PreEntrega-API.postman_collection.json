@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "PreEntrega API",
-    "description": "Colección para probar el backend (Express + Mongoose + Yup).\n\nUso:\n1. Levantá el backend con `npm run dev` dentro de /backend.\n2. Si deployaste, cambiá la variable `baseUrl` de la colección.\n3. Corré la colección completa con el Runner: los requests de creación guardan `productId` y `teamMemberId` para los siguientes.\n\nAviso: correrla crea y borra datos de prueba en la base configurada en MONGODB_URI.",
+    "description": "Colección para probar el backend (Express + Mongoose + Yup + JWT).\n\nUso:\n1. Levantá el backend con `npm run dev` dentro de /backend.\n2. Si deployaste, cambiá la variable `baseUrl` de la colección.\n3. Completá las variables `adminEmail` y `adminPassword` con un usuario que tenga `rol: \"admin\"` en MongoDB.\n4. Corré la colección completa con el Runner: \"Login admin\" guarda el `token` que usan los requests protegidos (auth Bearer de la colección), y los requests de creación guardan `productId` y `teamMemberId` para los siguientes.\n\nAviso: correrla crea y borra datos de prueba en la base configurada en MONGODB_URI. \"Registrar usuario\" crea un usuario nuevo (test...@mail.com) en cada corrida.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -20,6 +20,34 @@
     {
       "key": "fakeId",
       "value": "000000000000000000000000"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@gmail.com"
+    },
+    {
+      "key": "adminPassword",
+      "value": "admin1234"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "userToken",
+      "value": ""
+    },
+    {
+      "key": "testEmail",
+      "value": ""
+    },
+    {
+      "key": "cursorNext",
+      "value": ""
+    },
+    {
+      "key": "cursorFirstIds",
+      "value": ""
     }
   ],
   "event": [
@@ -54,6 +82,249 @@
               "pm.test('DB conectada', () => pm.expect(pm.response.json().db).to.eql('connected'));"
             ]
           }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "description": "Registro e inicio de sesión. Las contraseñas se guardan hasheadas con bcrypt y el login devuelve un JWT.",
+      "item": [
+        {
+          "name": "Registrar usuario",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('testEmail', 'test' + Date.now() + '@mail.com');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "var { data } = pm.response.json();",
+                  "pm.test('Devuelve token', () => pm.expect(data.token).to.be.a('string'));",
+                  "pm.test('Rol user por defecto', () => pm.expect(data.user.rol).to.eql('user'));",
+                  "pm.test('No expone la contraseña', () => pm.expect(data.user).to.not.have.property('password'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar email repetido (409)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar con datos inválidos (400)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"no-es-email\",\n  \"password\": \"123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Informa email y password', () => pm.expect(pm.response.json().details.map((d) => d.field)).to.include.members(['email', 'password']));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login con contraseña incorrecta (401)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"incorrecta\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login usuario común",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "var { data } = pm.response.json();",
+                  "pm.test('Rol user', () => pm.expect(data.user.rol).to.eql('user'));",
+                  "pm.collectionVariables.set('userToken', data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login admin",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Guarda el token que usan los requests protegidos. Requiere un usuario con rol admin."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "var { data } = pm.response.json();",
+                  "pm.test('Rol admin', () => pm.expect(data.user.rol).to.eql('admin'));",
+                  "pm.collectionVariables.set('token', data.token);"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -128,6 +399,127 @@
                 "exec": [
                   "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
                   "pm.test(\"Todos son de la categoría pedida\", () => pm.response.json().data.forEach((p) => pm.expect(p.category).to.eql(\"Vientos\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buscar productos por nombre",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/products?search=guitarra&page=1&limit=12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "guitarra"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "12"
+                }
+              ]
+            },
+            "description": "Busca productos cuyo nombre contenga el texto (sin distinguir mayúsculas). Se puede combinar con category y con la paginación."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Todos los nombres contienen el término\", () => pm.response.json().data.forEach((p) => pm.expect(p.name.toLowerCase()).to.include(\"guitarra\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar productos por cursor (primera página)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/products/cursor?limit=4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "cursor"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "4"
+                }
+              ]
+            },
+            "description": "Paginación por cursor (equivalente a limit() de Firestore). Devuelve cursor: { limit, total, hasMore, next }. next es el id del último producto y se manda como after para pedir la página siguiente."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Devuelve como máximo 4 productos\", () => pm.expect(body.data.length).to.be.at.most(4));",
+                  "pm.test(\"Incluye el cursor\", () => pm.expect(body.cursor).to.include.keys(\"limit\", \"total\", \"hasMore\", \"next\"));",
+                  "pm.collectionVariables.set(\"cursorNext\", body.cursor.next);",
+                  "pm.collectionVariables.set(\"cursorFirstIds\", JSON.stringify(body.data.map((p) => p.id)));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar productos por cursor (página siguiente)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/products/cursor?limit=4&after={{cursorNext}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "cursor"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "4"
+                },
+                {
+                  "key": "after",
+                  "value": "{{cursorNext}}"
+                }
+              ]
+            },
+            "description": "Pide los productos que siguen después del cursor (equivalente a startAfter() de Firestore). Correr antes la primera página."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const previous = JSON.parse(pm.collectionVariables.get(\"cursorFirstIds\") || \"[]\");",
+                  "pm.test(\"No repite productos de la página anterior\", () => pm.response.json().data.forEach((p) => pm.expect(previous).to.not.include(p.id)));"
                 ]
               }
             }
@@ -719,8 +1111,181 @@
               }
             }
           ]
+        },
+        {
+          "name": "Crear producto sin token (401)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Producto sin permiso\",\n  \"category\": \"Cuerdas\",\n  \"price\": 100,\n  \"stock\": 1,\n  \"image\": \"https://example.com/p.png\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear producto con usuario común (403)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Producto sin permiso\",\n  \"category\": \"Cuerdas\",\n  \"price\": 100,\n  \"stock\": 1,\n  \"image\": \"https://example.com/p.png\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar cupones sin token (401)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/coupons"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Token inválido (401)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "token-falso",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/coupons"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cursor con after inválido (400)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/products/cursor?after=abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "cursor"
+              ],
+              "query": [
+                {
+                  "key": "after",
+                  "value": "abc"
+                }
+              ]
+            },
+            "description": "El parámetro after tiene que ser un id de MongoDB válido."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Indica el campo after\", () => pm.expect(pm.response.json().details[0].field).to.eql(\"after\"));"
+                ]
+              }
+            }
+          ]
         }
       ]
     }
-  ]
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  }
 }

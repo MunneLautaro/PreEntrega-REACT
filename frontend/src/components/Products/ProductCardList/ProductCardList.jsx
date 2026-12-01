@@ -1,13 +1,15 @@
+import { Col, Row } from "react-bootstrap"
 import ProductCard from "../ProductCard/ProductCard"
-import styles from "./ProductCardList.module.css"
 
 function ProductCardList({ products }) {
   return (
-    <div className={styles.productList}>
+    <Row className="g-4">
       {products.map((product) => (
-        <ProductCard key={product.id} product={product} />
+        <Col key={product.id} xs={12} sm={6} lg={4} xl={3}>
+          <ProductCard product={product} />
+        </Col>
       ))}
-    </div>
+    </Row>
   )
 }
 

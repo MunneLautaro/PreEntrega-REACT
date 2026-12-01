@@ -1,17 +1,32 @@
 import { Product } from "../models/product.model.js"
 import { HttpError } from "../utils/HttpError.js"
-import { paginate } from "../utils/paginate.js"
+import { paginate, paginateByCursor } from "../utils/paginate.js"
 
 const SORT = { createdAt: -1, _id: -1 }
-const buildFilter = (category) => (category ? { category } : {})
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 
-// Equivalente a getDocs(collection(...)) de Firestore; con `category`
-// funciona como un where("category", "==", category).
-export const getAll = ({ category } = {}) =>
-  Product.find(buildFilter(category)).sort(SORT)
+const buildFilter = ({ category, search } = {}) => ({
+  ...(category && { category }),
+  ...(search && { name: { $regex: escapeRegex(search), $options: "i" } }),
+})
 
-export const getPage = ({ category, page, limit }) =>
-  paginate(Product, { filter: buildFilter(category), sort: SORT, page, limit })
+export const getAll = ({ category, search } = {}) =>
+  Product.find(buildFilter({ category, search })).sort(SORT)
+
+export const getPage = ({ category, search, page, limit }) =>
+  paginate(Product, {
+    filter: buildFilter({ category, search }),
+    sort: SORT,
+    page,
+    limit,
+  })
+
+export const getCursorPage = ({ category, search, after, limit }) =>
+  paginateByCursor(Product, {
+    filter: buildFilter({ category, search }),
+    after,
+    limit,
+  })
 
 export const getCategories = () => Product.distinct("category")
 

@@ -81,6 +81,10 @@ select.input option {
 }
 
 .cancelButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   padding: 13px 18px;
   border: 1px solid rgba(234, 227, 210, 0.3);
   border-radius: 4px;
@@ -159,6 +163,10 @@ select.input option {
 }
 
 .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   grid-column: 1 / -1;
   margin-top: 16px;
   padding: 13px 18px;

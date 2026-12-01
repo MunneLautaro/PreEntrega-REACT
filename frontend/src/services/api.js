@@ -1,12 +1,16 @@
+import { getSession } from "./session"
+
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000/api"
 
 const send = async (path, { method = "GET", body } = {}) => {
+  const token = getSession()?.token
   const response = await fetch(`${API_URL}${path}`, {
     method,
-    ...(body !== undefined && {
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    }),
+    headers: {
+      ...(body !== undefined && { "Content-Type": "application/json" }),
+      ...(token && { Authorization: `Bearer ${token}` }),
+    },
+    ...(body !== undefined && { body: JSON.stringify(body) }),
   })
   const data = await response.json().catch(() => null)
 
@@ -25,12 +29,19 @@ const send = async (path, { method = "GET", body } = {}) => {
 export const request = async (path, options) =>
   (await send(path, options))?.data
 
-export const requestPage = async (path, params) => {
-  const query = new URLSearchParams(
+const toQuery = (params) =>
+  new URLSearchParams(
     Object.entries(params).filter(([, value]) => value !== undefined),
   )
-  const body = await send(`${path}?${query}`)
+
+export const requestPage = async (path, params) => {
+  const body = await send(`${path}?${toQuery(params)}`)
   return { items: body.data, pagination: body.pagination }
+}
+
+export const requestCursor = async (path, params) => {
+  const body = await send(`${path}?${toQuery(params)}`)
+  return { items: body.data, cursor: body.cursor }
 }
 
 export const getErrorMessage = (error) =>

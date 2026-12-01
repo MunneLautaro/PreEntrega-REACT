@@ -1,0 +1,124 @@
+.section {
+  min-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: clamp(28px, 7vw, 72px) 24px;
+  background:
+    radial-gradient(
+      circle at 12% 18%,
+      rgba(217, 130, 43, 0.13),
+      transparent 28%
+    ),
+    var(--fondo-principal);
+}
+
+.header {
+  width: min(100%, 420px);
+  text-align: left;
+}
+
+.eyebrow {
+  margin-bottom: 8px;
+  color: var(--color-secundario);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.header h2 {
+  color: var(--fondo-oscuro);
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  line-height: 1;
+}
+
+.form {
+  width: min(100%, 420px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: clamp(22px, 4vw, 36px);
+  border: 1px solid rgba(248, 245, 238, 0.1);
+  border-radius: 8px;
+  background: var(--fondo-oscuro);
+  box-shadow:
+    12px 14px 0 rgba(184, 58, 36, 0.16),
+    var(--shadow);
+}
+
+.label {
+  margin-top: 8px;
+  color: var(--detalle);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid rgba(234, 227, 210, 0.26);
+  border-radius: 4px;
+  background: rgba(248, 245, 238, 0.07);
+  color: var(--texto-claro);
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.input::placeholder {
+  color: rgba(248, 245, 238, 0.46);
+}
+
+.input:focus {
+  border-color: var(--acento-principal);
+  background: rgba(248, 245, 238, 0.12);
+  box-shadow: 0 0 0 3px rgba(217, 130, 43, 0.2);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 13px 18px;
+  border: none;
+  border-radius: 4px;
+  background: var(--acento-principal);
+  color: var(--fondo-oscuro);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.button:hover:not(:disabled) {
+  background: #e49a4d;
+  transform: translateY(-2px);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.footer {
+  color: rgba(26, 25, 24, 0.68);
+}
+
+.footer a {
+  color: var(--color-secundario);
+  font-weight: 700;
+}
+
+.footer a:hover {
+  text-decoration: underline;
+}

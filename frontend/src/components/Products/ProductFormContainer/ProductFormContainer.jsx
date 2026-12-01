@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { toast } from "react-toastify"
+import { Helmet } from "react-helmet"
 import { useConfirm } from "../../../hooks/useConfirm"
 import { usePaginatedList } from "../../../hooks/usePaginatedList"
 import { getErrorMessage } from "../../../services/api"
@@ -233,6 +234,10 @@ function ProductFormContainer() {
 
   return (
     <section className={styles.section}>
+      <Helmet>
+        <title>Gestión de productos</title>
+        <meta name="robots" content="noindex" />
+      </Helmet>
       <div className={styles.header}>
         <p className={styles.eyebrow}>INVENTARIO</p>
         <h2>Gestión de Productos</h2>

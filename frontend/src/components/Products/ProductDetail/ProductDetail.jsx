@@ -1,8 +1,12 @@
 import { useParams } from "react-router-dom"
 import { useState, useEffect } from "react"
 import { Link } from "react-router-dom"
+import { Helmet } from "react-helmet"
+import { toast } from "react-toastify"
+import { FaArrowLeft, FaCartPlus, FaMinus, FaPlus } from "react-icons/fa"
 import { useCart } from "../../../hooks/useCart"
 import { getProductById } from "../../../services/productService"
+import Loader from "../../ui/Loader"
 import styles from "./ProductDetail.module.css"
 
 function ProductDetail() {
@@ -43,30 +47,46 @@ function ProductDetail() {
   const handleAddToCart = () => {
     if (product && product.stock > 0) {
       addToCart(product, quantity)
+      toast.success(`Agregaste ${quantity} ${product.name} a tu carrito.`)
     }
   }
 
   if (isLoading) {
-    return <p className={styles.statusMessage}>Cargando producto...</p>
+    return <Loader label="Cargando producto..." />
   }
 
   if (!product) {
     return (
       <section className={styles.statusMessage}>
+        <Helmet>
+          <title>Producto no encontrado</title>
+          <meta name="robots" content="noindex" />
+        </Helmet>
         <h1>Producto no encontrado</h1>
         <Link className={styles.backLink} to="/">
-          Volver al catálogo
+          <FaArrowLeft aria-hidden="true" /> Volver al catálogo
         </Link>
       </section>
     )
   }
 
   const isOutOfStock = product.stock === 0
+  const metaDescription = `${product.name} a $${product.price.toFixed(2)} en React&Music. ${
+    product.description || `Detalles y precio del producto ${product.name}.`
+  }`.slice(0, 160)
 
   return (
     <section className={styles.detailSection}>
+      <Helmet>
+        <title>{product.name}</title>
+        <meta name="description" content={metaDescription} />
+        <meta property="og:title" content={`${product.name} | React&Music`} />
+        <meta property="og:description" content={metaDescription} />
+        <meta property="og:image" content={product.image} />
+        <meta property="og:type" content="product" />
+      </Helmet>
       <Link className={styles.backLink} to="/">
-        ← Volver al catálogo
+        <FaArrowLeft aria-hidden="true" /> Volver al catálogo
       </Link>
 
       <article className={styles.detailCard}>
@@ -108,7 +128,7 @@ function ProductDetail() {
                 disabled={isOutOfStock || quantity === 1}
                 aria-label="Disminuir cantidad"
               >
-                −
+                <FaMinus aria-hidden="true" />
               </button>
               <span aria-live="polite">{quantity}</span>
               <button
@@ -117,7 +137,7 @@ function ProductDetail() {
                 disabled={isOutOfStock || quantity === product.stock}
                 aria-label="Aumentar cantidad"
               >
-                +
+                <FaPlus aria-hidden="true" />
               </button>
             </div>
             <button
@@ -126,6 +146,7 @@ function ProductDetail() {
               onClick={handleAddToCart}
               disabled={isOutOfStock}
             >
+              {!isOutOfStock && <FaCartPlus aria-hidden="true" />}
               {isOutOfStock ? "Producto agotado" : "Agregar al carrito"}
             </button>
           </div>

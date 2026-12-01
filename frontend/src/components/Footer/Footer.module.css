@@ -36,11 +36,7 @@
 }
 
 .teamList {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 20px;
   width: 100%;
-  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -57,9 +53,5 @@
 @media (max-width: 560px) {
   .team {
     padding: 2.5rem 16px 2rem;
-  }
-
-  .teamList {
-    grid-template-columns: 1fr;
   }
 }

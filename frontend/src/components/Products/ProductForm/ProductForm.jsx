@@ -1,3 +1,5 @@
+import { Spinner } from "react-bootstrap"
+import { FaPlus, FaSave, FaTimes } from "react-icons/fa"
 import { PRODUCT_CATEGORIES } from "../../../constants/categories"
 import styles from "./ProductForm.module.css"
 
@@ -143,10 +145,18 @@ function ProductForm({
             onClick={onCancelEdit}
             disabled={isSubmitting}
           >
+            <FaTimes aria-hidden="true" />
             Cancelar edición
           </button>
         )}
         <button className={styles.button} type="submit" disabled={isSubmitting}>
+          {isSubmitting ? (
+            <Spinner as="span" animation="border" size="sm" aria-hidden="true" />
+          ) : modoEdicion ? (
+            <FaSave aria-hidden="true" />
+          ) : (
+            <FaPlus aria-hidden="true" />
+          )}
           {isSubmitting ? "Guardando..." : submitText}
         </button>
       </div>

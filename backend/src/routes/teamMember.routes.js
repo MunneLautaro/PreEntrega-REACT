@@ -6,6 +6,7 @@ import {
   getTeamMemberById,
   updateTeamMember,
 } from "../controllers/teamMember.controller.js"
+import { adminOnly } from "../middlewares/auth.js"
 import { validate } from "../middlewares/validate.js"
 import { validateObjectId } from "../middlewares/validateObjectId.js"
 import {
@@ -16,11 +17,11 @@ import {
 const router = Router()
 
 router.get("/", getTeam)
-router.post("/", validate(createTeamMemberSchema), createTeamMember)
+router.post("/", adminOnly, validate(createTeamMemberSchema), createTeamMember)
 
 router.get("/:id", validateObjectId(), getTeamMemberById)
-router.patch("/:id", validateObjectId(), validate(updateTeamMemberSchema), updateTeamMember)
-router.put("/:id", validateObjectId(), validate(createTeamMemberSchema), updateTeamMember)
-router.delete("/:id", validateObjectId(), deleteTeamMember)
+router.patch("/:id", adminOnly, validateObjectId(), validate(updateTeamMemberSchema), updateTeamMember)
+router.put("/:id", adminOnly, validateObjectId(), validate(createTeamMemberSchema), updateTeamMember)
+router.delete("/:id", adminOnly, validateObjectId(), deleteTeamMember)
 
 export default router

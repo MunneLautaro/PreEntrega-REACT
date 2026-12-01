@@ -1,7 +1,10 @@
-import { request, requestPage } from "./api"
+import { request, requestCursor, requestPage } from "./api"
 
-export const getProductsPage = (page, limit, { category } = {}) =>
-  requestPage("/products", { page, limit, category })
+export const getProductsPage = (page, limit, { category, search } = {}) =>
+  requestPage("/products", { page, limit, category, search })
+
+export const getProductsByCursor = (after, limit, { category, search } = {}) =>
+  requestCursor("/products/cursor", { after, limit, category, search })
 
 export const getCategoryCounts = () =>
   request("/products/categories?withCount=true")

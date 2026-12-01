@@ -30,6 +30,10 @@
 
 .navButton,
 .pageButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   min-width: 2.4rem;
   height: 2.4rem;
   padding: 0 12px;
