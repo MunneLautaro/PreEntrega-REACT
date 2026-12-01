@@ -80,5 +80,7 @@ Rutas protegidas: `/perfil` requiere sesión iniciada; `/addProduct` y `/admin/c
 
 ## Deploy
 
-- **Backend** (Render, Railway, etc.): root directory `backend`, build `npm install`, start `npm start`. Variables: `MONGODB_URI`, `JWT_SECRET`, `CORS_ORIGIN` (URL del frontend deployado), `NODE_ENV=production`.
-- **Frontend** (Vercel, Netlify, etc.): root directory `frontend`, build `npm run build`, output `dist`. Variables: `VITE_API_URL`, `VITE_IMGBB_API_KEY`.
+Ambos se deployan en Vercel como dos proyectos separados del mismo repositorio.
+
+- **Backend**: root directory `backend`, framework preset `Other`. En Vercel corre como función serverless ([`backend/api/index.js`](backend/api/index.js)) y [`backend/vercel.json`](backend/vercel.json) redirige todas las rutas a esa función; en local se sigue usando `npm run dev`. Variables: `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CORS_ORIGIN` (URL del frontend deployado, sin `/` final), `NODE_ENV=production`. En MongoDB Atlas, Network Access tiene que permitir `0.0.0.0/0`.
+- **Frontend**: root directory `frontend`, framework preset `Vite`, build `npm run build`, output `dist`. [`frontend/vercel.json`](frontend/vercel.json) redirige todas las rutas a `index.html` para que React Router funcione al recargar. Variables: `VITE_API_URL` (URL del backend deployado + `/api`), `VITE_IMGBB_API_KEY`.
